@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>算24点</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-width: 500px;
+            width: 100%;
+        }
+        
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 2em;
+        }
+        
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 0.9em;
+        }
+        
+        .numbers-display {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+        
+        .number-card {
+            width: 70px;
+            height: 70px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 15px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 2em;
+            font-weight: bold;
+            color: white;
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+            transition: transform 0.2s;
+        }
+        
+        .number-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .input-section {
+            margin-bottom: 20px;
+        }
+        
+        .input-section label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 500;
+        }
+        
+        #expression {
+            width: 100%;
+            padding: 15px;
+            font-size: 1.2em;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+        
+        #expression:focus {
+            border-color: #667eea;
+        }
+        
+        .buttons {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        button {
+            flex: 1;
+            padding: 15px;
+            font-size: 1em;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn-secondary {
+            background: #f0f0f0;
+            color: #333;
+        }
+        
+        .btn-secondary:hover {
+            background: #e0e0e0;
+        }
+        
+        .result {
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            font-size: 1.1em;
+            margin-bottom: 20px;
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .result.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .result.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .result.info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+        
+        .history {
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid #e0e0e0;
+        }
+        
+        .history h3 {
+            color: #555;
+            margin-bottom: 10px;
+            font-size: 1em;
+        }
+        
+        .history-item {
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            font-size: 0.9em;
+        }
+        
+        .history-item.correct {
+            border-left: 4px solid #28a745;
+        }
+        
+        .history-item.wrong {
+            border-left: 4px solid #dc3545;
+        }
+        
+        .operators {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .op-btn {
+            width: 50px;
+            height: 50px;
+            border-radius: 10px;
+            background: #f0f0f0;
+            border: none;
+            font-size: 1.5em;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .op-btn:hover {
+            background: #667eea;
+            color: white;
+        }
+        
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+        
+        .stat {
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #667eea;
+        }
+        
+        .stat-label {
+            font-size: 0.8em;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎯 算24点</h1>
+        <p class="subtitle">用加减乘除算出24，每个数字用一次</p>
+        
+        <div class="stats">
+            <div class="stat">
+                <div class="stat-value" id="correct-count">0</div>
+                <div class="stat-label">答对</div>
+            </div>
+            <div class="stat">
+                <div class="stat-value" id="total-count">0</div>
+                <div class="stat-label">总题数</div>
+            </div>
+            <div class="stat">
+                <div class="stat-value" id="streak">0</div>
+                <div class="stat-label">连胜</div>
+            </div>
+        </div>
+        
+        <div class="numbers-display" id="numbers">
+            <div class="number-card">?</div>
+            <div class="number-card">?</div>
+            <div class="number-card">?</div>
+            <div class="number-card">?</div>
+        </div>
+        
+        <div class="operators">
+            <button class="op-btn" onclick="addToExpression('+')">+</button>
+            <button class="op-btn" onclick="addToExpression('-')">−</button>
+            <button class="op-btn" onclick="addToExpression('*')">×</button>
+            <button class="op-btn" onclick="addToExpression('/')">÷</button>
+            <button class="op-btn" onclick="addToExpression('(')">(</button>
+            <button class="op-btn" onclick="addToExpression(')')">)</button>
+        </div>
+        
+        <div class="input-section">
+            <label>你的算式：</label>
+            <input type="text" id="expression" placeholder="例如: (3+5)*3" autocomplete="off">
+        </div>
+        
+        <div class="buttons">
+            <button class="btn-primary" onclick="checkAnswer()">提交答案</button>
+            <button class="btn-secondary" onclick="newGame()">新题目</button>
+        </div>
+        
+        <div class="result info" id="result">点击"新题目"开始游戏！</div>
+        
+        <div class="history" id="history-section" style="display: none;">
+            <h3>📜 答题记录</h3>
+            <div id="history-list"></div>
+        </div>
+    </div>
+
+    <script>
+        let currentNumbers = [];
+        let correctCount = 0;
+        let totalCount = 0;
+        let streak = 0;
+        let history = [];
+
+        // 生成随机数字
+        function generateNumbers() {
+            return [
+                Math.floor(Math.random() * 10) + 1,
+                Math.floor(Math.random() * 10) + 1,
+                Math.floor(Math.random() * 10) + 1,
+                Math.floor(Math.random() * 10) + 1
+            ];
+        }
+
+        // 显示数字
+        function displayNumbers(nums) {
+            const container = document.getElementById('numbers');
+            container.innerHTML = nums.map(n => 
+                `<div class="number-card" onclick="addToExpression('${n}')">${n}</div>`
+            ).join('');
+        }
+
+        // 添加到表达式
+        function addToExpression(char) {
+            const input = document.getElementById('expression');
+            input.value += char;
+            input.focus();
+        }
+
+        // 提取表达式中的数字
+        function extractNumbers(expr) {
+            const matches = expr.match(/\d+/g);
+            return matches ? matches.map(Number) : [];
+        }
+
+        // 检查数字使用是否正确
+        function validateNumbers(expr, targetNums) {
+            const usedNums = extractNumbers(expr);
+            const sortedTarget = [...targetNums].sort((a, b) => a - b);
+            const sortedUsed = [...usedNums].sort((a, b) => a - b);
+            
+            if (sortedUsed.length !== 4) {
+                return { valid: false, message: '必须使用恰好4个数字' };
+            }
+            
+            if (JSON.stringify(sortedUsed) !== JSON.stringify(sortedTarget)) {
+                return { valid: false, message: `必须使用给定的数字: ${targetNums.join(', ')}` };
+            }
+            
+            return { valid: true };
+        }
+
+        // 检查答案
+        function checkAnswer() {
+            const expr = document.getElementById('expression').value.trim();
+            const resultDiv = document.getElementById('result');
+            
+            if (!expr) {
+                resultDiv.className = 'result error';
+                resultDiv.textContent = '请输入算式';
+                return;
+            }
+            
+            // 验证数字使用
+            const validation = validateNumbers(expr, currentNumbers);
+            if (!validation.valid) {
+                resultDiv.className = 'result error';
+                resultDiv.textContent = validation.message;
+                return;
+            }
+            
+            // 计算结果
+            try {
+                // 替换显示符号为计算符号
+                let evalExpr = expr.replace(/×/g, '*').replace(/÷/g, '/').replace(/−/g, '-');
+                const result = eval(evalExpr);
+                
+                totalCount++;
+                
+                if (Math.abs(result - 24) < 0.0001) {
+                    correctCount++;
+                    streak++;
+                    resultDiv.className = 'result success';
+                    resultDiv.innerHTML = `🎉 正确！${expr} = ${result}<br>太棒了！`;
+                    addToHistory(currentNumbers, expr, true);
+                } else {
+                    streak = 0;
+                    resultDiv.className = 'result error';
+                    resultDiv.innerHTML = `❌ 结果是 ${result.toFixed(2)}，不是24<br>再试试！`;
+                    addToHistory(currentNumbers, expr, false, result);
+                }
+                
+                updateStats();
+                
+            } catch (e) {
+                resultDiv.className = 'result error';
+                resultDiv.textContent = '算式有误，请检查';
+            }
+        }
+
+        // 更新统计
+        function updateStats() {
+            document.getElementById('correct-count').textContent = correctCount;
+            document.getElementById('total-count').textContent = totalCount;
+            document.getElementById('streak').textContent = streak;
+        }
+
+        // 添加到历史记录
+        function addToHistory(nums, expr, isCorrect, result) {
+            history.unshift({ nums, expr, isCorrect, result });
+            if (history.length > 5) history.pop();
+            
+            const historySection = document.getElementById('history-section');
+            const historyList = document.getElementById('history-list');
+            
+            historySection.style.display = 'block';
+            historyList.innerHTML = history.map(h => `
+                <div class="history-item ${h.isCorrect ? 'correct' : 'wrong'}">
+                    [${h.nums.join(', ')}] ${h.expr} ${h.isCorrect ? '= 24 ✅' : '= ' + (h.result?.toFixed(2) || '?') + ' ❌'}
+                </div>
+            `).join('');
+        }
+
+        // 新游戏
+        function newGame() {
+            currentNumbers = generateNumbers();
+            displayNumbers(currentNumbers);
+            document.getElementById('expression').value = '';
+            document.getElementById('result').className = 'result info';
+            document.getElementById('result').textContent = '用这4个数字算出24！';
+            document.getElementById('expression').focus();
+        }
+
+        // 回车提交
+        document.getElementById('expression').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                checkAnswer();
+            }
+        });
+
+        // 初始化
+        newGame();
+    </script>
+</body>
+</html>
